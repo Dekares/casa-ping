@@ -1,0 +1,56 @@
+services:
+  - type: cron
+    name: casa-ping
+    runtime: python
+    schedule: "*/10 * * * *"
+    buildCommand: "pip install -r requirements.txt && pip install ."
+    startCommand: "python -m casa_ping.main"
+    envVars:
+      - key: DRY_RUN
+        value: "false"
+      - key: LOG_LEVEL
+        value: "INFO"
+      - key: EMAIL_PROVIDER
+        value: "imap"
+      - key: IMAP_HOST
+        value: "imap.gmail.com"
+      - key: IMAP_PORT
+        value: "993"
+      - key: IMAP_USERNAME
+        sync: false
+      - key: IMAP_PASSWORD
+        sync: false
+      - key: IMAP_FOLDER
+        value: "INBOX"
+      - key: IMAP_SEARCH_FROM
+        value: "immobiliare"
+      - key: ONLY_UNREAD
+        value: "true"
+      - key: MARK_AS_READ_AFTER_PROCESSING
+        value: "true"
+      - key: MAX_EMAILS_PER_RUN
+        value: "20"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: CITY
+        value: "Torino"
+      - key: MIN_PRICE_EUR
+        value: "0"
+      - key: MAX_PRICE_EUR
+        value: "650"
+      - key: MIN_SIZE_M2
+        value: "20"
+      - key: ALLOWED_ZONES
+        value: "San Paolo,Crocetta,Cenisia,Centro,Santa Rita"
+      - key: BLOCKED_ZONES
+        value: ""
+      - key: REQUIRED_KEYWORDS
+        value: ""
+      - key: BLOCKED_KEYWORDS
+        value: "asta,vendita"
+      - key: SEND_SUMMARY_WHEN_EMPTY
+        value: "false"
+      - key: INCLUDE_SCORE
+        value: "true"
