@@ -70,7 +70,8 @@ class TelegramNotifier:
         try:
             response = requests.post(self.api_url, json=payload, timeout=20)
         except requests.RequestException as exc:
-            raise TelegramError("Telegram API request failed.") from exc
+            logger.debug("Telegram API request failed", extra={"error_type": exc.__class__.__name__})
+            raise TelegramError("Telegram API request failed.") from None
         if response.status_code >= 400:
             raise TelegramError(f"Telegram API returned HTTP {response.status_code}: {response.text[:300]}")
         data = response.json()
