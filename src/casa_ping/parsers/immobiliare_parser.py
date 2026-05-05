@@ -8,7 +8,7 @@ from bs4.element import Tag
 
 from casa_ping.models import Listing, RentalEmail
 from casa_ping.utils.text import (
-    canonicalize_url,
+    extract_first_listing_url,
     extract_listing_id,
     extract_listing_urls,
     normalize_text,
@@ -38,9 +38,9 @@ class ImmobiliareEmailParser:
             if not isinstance(anchor, Tag):
                 continue
             href = str(anchor.get("href"))
-            if "immobiliare.it" not in href or "/annunci/" not in href:
+            url = extract_first_listing_url(href)
+            if not url:
                 continue
-            url = canonicalize_url(href)
             container = self._best_container(anchor)
             raw_text = normalize_text(container.get_text(" ", strip=True))
             title = normalize_text(anchor.get_text(" ", strip=True)) or self._guess_title(raw_text)

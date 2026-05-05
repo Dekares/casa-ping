@@ -48,6 +48,7 @@ def run() -> int:
                 stats["listings_found"] += len(listings)
                 if not listings:
                     logger.warning("Email contained no parseable listings", extra={"email_uid": rental_email.uid})
+                    email_ok = False
 
                 for listing in listings:
                     result = rules.evaluate(listing)

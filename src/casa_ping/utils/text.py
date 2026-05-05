@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from html import unescape
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 
 IMMOBILIARE_URL_RE = re.compile(
@@ -78,9 +78,16 @@ def canonicalize_url(url: str) -> str:
 def extract_listing_urls(text: str | None) -> list[str]:
     seen: set[str] = set()
     urls: list[str] = []
-    for match in IMMOBILIARE_URL_RE.finditer(text or ""):
-        url = canonicalize_url(match.group(0))
-        if url not in seen:
-            seen.add(url)
-            urls.append(url)
+    haystacks = [text or "", unquote(text or "")]
+    for haystack in haystacks:
+        for match in IMMOBILIARE_URL_RE.finditer(unescape(haystack)):
+            url = canonicalize_url(match.group(0))
+            if url not in seen:
+                seen.add(url)
+                urls.append(url)
     return urls
+
+
+def extract_first_listing_url(text: str | None) -> str | None:
+    urls = extract_listing_urls(text)
+    return urls[0] if urls else None

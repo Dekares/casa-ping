@@ -1,4 +1,11 @@
-from casa_ping.utils.text import canonicalize_url, extract_listing_id, normalize_text, parse_price_eur, parse_size_m2
+from casa_ping.utils.text import (
+    canonicalize_url,
+    extract_first_listing_url,
+    extract_listing_id,
+    normalize_text,
+    parse_price_eur,
+    parse_size_m2,
+)
 
 
 def test_normalize_text_collapses_whitespace() -> None:
@@ -21,3 +28,11 @@ def test_url_helpers() -> None:
     url = canonicalize_url("https://www.immobiliare.it/annunci/123456789/?utm_source=email")
     assert url == "https://www.immobiliare.it/annunci/123456789/"
     assert extract_listing_id(url) == "123456789"
+
+
+def test_extract_listing_url_from_encoded_redirect() -> None:
+    redirect = (
+        "https://example.com/redirect?target="
+        "https%3A%2F%2Fwww.immobiliare.it%2Fannunci%2F123456789%2F%3Futm_source%3Demail"
+    )
+    assert extract_first_listing_url(redirect) == "https://www.immobiliare.it/annunci/123456789/"

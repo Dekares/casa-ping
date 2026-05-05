@@ -29,3 +29,22 @@ def test_parser_plain_text_fallback() -> None:
     assert len(listings) == 1
     assert listings[0].price_eur == 650
     assert listings[0].size_m2 == 38
+
+
+def test_parser_extracts_encoded_tracking_links() -> None:
+    html = """
+    <html><body>
+      <div>
+        <a href="https://example.com/r?u=https%3A%2F%2Fwww.immobiliare.it%2Fannunci%2F123456789%2F%3Futm_source%3Dmail">
+          Bilocale in affitto
+        </a>
+        Torino - San Paolo € 620 38 m²
+      </div>
+    </body></html>
+    """
+    email = RentalEmail(uid="1", subject="Alert", sender=None, plain_text=None, html=html, raw=b"")
+
+    listings = ImmobiliareEmailParser().parse(email)
+
+    assert len(listings) == 1
+    assert listings[0].listing_url == "https://www.immobiliare.it/annunci/123456789/"
