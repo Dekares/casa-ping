@@ -6,6 +6,8 @@ CasaPing is configured entirely with environment variables.
 
 - `DRY_RUN`: when true, logs Telegram messages instead of sending them and does not mark emails as read.
 - `LOG_LEVEL`: standard Python log level, usually `INFO` or `DEBUG`.
+- `LOG_PARSE_FAILURE_DETAILS`: when true, logs safe diagnostics for emails that contain no parseable listings.
+- `PARSE_FAILURE_PREVIEW_CHARS`: optional sanitized body preview length for parser debugging. Keep `0` unless actively diagnosing a parser issue.
 
 ## Gmail IMAP
 

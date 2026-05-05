@@ -78,6 +78,8 @@ class Settings:
     blocked_keywords: list[str]
     send_summary_when_empty: bool
     include_score: bool
+    log_parse_failure_details: bool
+    parse_failure_preview_chars: int
 
 
 def load_settings(env_file: str | Path | None = ".env") -> Settings:
@@ -106,6 +108,9 @@ def load_settings(env_file: str | Path | None = ".env") -> Settings:
         raise ConfigError("Numeric configuration defaults are invalid.")
     if max_emails < 1:
         raise ConfigError("MAX_EMAILS_PER_RUN must be at least 1.")
+    preview_chars = _parse_int("PARSE_FAILURE_PREVIEW_CHARS", 0)
+    if preview_chars is None or preview_chars < 0:
+        raise ConfigError("PARSE_FAILURE_PREVIEW_CHARS must be 0 or greater.")
 
     return Settings(
         dry_run=dry_run,
@@ -132,4 +137,6 @@ def load_settings(env_file: str | Path | None = ".env") -> Settings:
         blocked_keywords=_parse_list("BLOCKED_KEYWORDS"),
         send_summary_when_empty=_parse_bool("SEND_SUMMARY_WHEN_EMPTY", False),
         include_score=_parse_bool("INCLUDE_SCORE", True),
+        log_parse_failure_details=_parse_bool("LOG_PARSE_FAILURE_DETAILS", False),
+        parse_failure_preview_chars=preview_chars,
     )

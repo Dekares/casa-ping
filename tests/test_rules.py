@@ -31,6 +31,8 @@ def settings(**overrides: object) -> Settings:
         blocked_keywords=["asta", "vendita"],
         send_summary_when_empty=False,
         include_score=True,
+        log_parse_failure_details=False,
+        parse_failure_preview_chars=0,
     )
     return replace(base, **overrides)
 
