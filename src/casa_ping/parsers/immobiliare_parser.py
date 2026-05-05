@@ -8,6 +8,7 @@ from bs4.element import Tag
 
 from casa_ping.models import Listing, RentalEmail
 from casa_ping.utils.text import (
+    canonicalize_url,
     extract_first_listing_url,
     extract_listing_id,
     extract_listing_urls,
@@ -38,12 +39,14 @@ class ImmobiliareEmailParser:
             if not isinstance(anchor, Tag):
                 continue
             href = str(anchor.get("href"))
-            url = extract_first_listing_url(href)
-            if not url:
-                continue
             container = self._best_container(anchor)
             raw_text = normalize_text(container.get_text(" ", strip=True))
             title = normalize_text(anchor.get_text(" ", strip=True)) or self._guess_title(raw_text)
+            url = extract_first_listing_url(href)
+            if not url and self._is_listing_tracking_link(href, raw_text, title):
+                url = canonicalize_url(href)
+            if not url:
+                continue
             listings.append(self._listing_from_text(url, raw_text, title=title))
 
         if not listings:
@@ -59,11 +62,12 @@ class ImmobiliareEmailParser:
         return listings
 
     def _listing_from_text(self, url: str, raw_text: str, *, title: str | None) -> Listing:
+        clean_title = self._clean_title(title)
         location_text = self._guess_location(raw_text)
         city, zone = self._split_location(location_text)
         return Listing(
             source=self.source,
-            title=title or None,
+            title=clean_title or None,
             price_eur=parse_price_eur(raw_text),
             city=city,
             zone=zone,
@@ -112,6 +116,15 @@ class ImmobiliareEmailParser:
         return cleaned[:110]
 
     @staticmethod
+    def _clean_title(title: str | None) -> str | None:
+        cleaned = normalize_text(title)
+        if not cleaned:
+            return None
+        cleaned = re.split(r"\s+(?:€|EUR|\d{2,5}\s*(?:€|EUR|/month))", cleaned, maxsplit=1, flags=re.IGNORECASE)[0]
+        cleaned = re.sub(r"\bSEE DETAILS\b.*$", "", cleaned, flags=re.IGNORECASE).strip()
+        return cleaned[:140] if cleaned else None
+
+    @staticmethod
     def _guess_location(text: str) -> str | None:
         cleaned = normalize_text(text)
         patterns = [
@@ -140,6 +153,26 @@ class ImmobiliareEmailParser:
     def _guess_rooms(text: str) -> str | None:
         match = re.search(r"\b(monolocale|bilocale|trilocale|quadrilocale|[1-9]\s*(?:locali|rooms?))\b", text, re.IGNORECASE)
         return normalize_text(match.group(1)) if match else None
+
+    @staticmethod
+    def _is_listing_tracking_link(href: str, raw_text: str, title: str | None) -> bool:
+        if "clicks.immobiliare.it" not in href.lower():
+            return False
+        title_text = normalize_text(title).casefold()
+        if title_text in {"see details", "start search", "manage search", "disable search", "cancellation"}:
+            return False
+        has_listing_shape = parse_price_eur(raw_text) is not None and bool(
+            parse_size_m2(raw_text) is not None
+            or re.search(r"\b[1-9]\s*(?:room|rooms|locali|bathroom|bathrooms)\b", raw_text, re.IGNORECASE)
+        )
+        has_title_shape = bool(
+            re.search(
+                r"\b(flat|apartment|room|studio|house|loft|attic|villa|bilocale|trilocale|monolocale)\b",
+                title_text,
+                re.IGNORECASE,
+            )
+        )
+        return has_listing_shape and has_title_shape
 
     @staticmethod
     def _deduplicate(listings: list[Listing]) -> list[Listing]:

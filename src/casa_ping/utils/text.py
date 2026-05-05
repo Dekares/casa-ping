@@ -17,6 +17,7 @@ def normalize_text(text: str | None) -> str:
         return ""
     decoded = unescape(text)
     decoded = unicodedata.normalize("NFKC", decoded)
+    decoded = decoded.replace("\ufeff", "").replace("\u200b", "")
     return re.sub(r"\s+", " ", decoded).strip()
 
 

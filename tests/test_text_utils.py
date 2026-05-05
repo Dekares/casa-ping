@@ -9,7 +9,7 @@ from casa_ping.utils.text import (
 
 
 def test_normalize_text_collapses_whitespace() -> None:
-    assert normalize_text("  Torino\n\n San   Paolo ") == "Torino San Paolo"
+    assert normalize_text("\ufeff  Torino\n\n San   Paolo \u200b") == "Torino San Paolo"
 
 
 def test_parse_price_eur_formats() -> None:
